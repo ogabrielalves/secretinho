@@ -1,0 +1,119 @@
+import { useState } from "react";
+import { vaultApi } from "../../api/vault";
+import type { CategoryFilter } from "../../domain/catalog";
+import { useOverview } from "../../hooks/useOverview";
+import type { Credential, CredentialDraft } from "../../types/vault";
+import { CredentialDrawer } from "../organisms/CredentialDrawer";
+import { CredentialFormModal } from "../organisms/CredentialFormModal";
+import { Sidebar, type View } from "../organisms/Sidebar";
+import { TwoFactorModal } from "../organisms/TwoFactorModal";
+import { WorkspaceModal } from "../organisms/WorkspaceModal";
+import { VaultLayout } from "../templates/VaultLayout";
+import { CredentialsPage } from "./CredentialsPage";
+import { GeneratorPage } from "./GeneratorPage";
+import { SettingsPage } from "./SettingsPage";
+
+type Dialog =
+  | { kind: "detail"; credential: Credential }
+  | { kind: "form"; draft: CredentialDraft }
+  | { kind: "workspace" }
+  | { kind: "twoFactor" }
+  | null;
+
+export function VaultPage({ onLock }: { onLock: () => void }) {
+  const { overview, refresh } = useOverview();
+  const [view, setView] = useState<View>("vault");
+  const [selectedWorkspace, setSelectedWorkspace] = useState<number | null>(null);
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  if (!overview) return null;
+
+  const workspace = overview.workspaces.find((item) => item.id === selectedWorkspace) ?? overview.workspaces[0];
+  const close = () => setDialog(null);
+  const closeAndRefresh = async () => {
+    await refresh();
+    close();
+  };
+  const openDetail = async (id: number) => setDialog({ kind: "detail", credential: await vaultApi.getCredential(id) });
+  const newDraft = (changes: Partial<CredentialDraft> = {}): CredentialDraft => ({
+    id: null,
+    workspaceId: workspace.id,
+    category: "login",
+    name: "",
+    url: "",
+    login: "",
+    password: "",
+    note: "",
+    ...changes,
+  });
+  const showWorkspace = (id: number) => {
+    setSelectedWorkspace(id);
+    setView("vault");
+  };
+
+  const detail = dialog?.kind === "detail" ? dialog.credential : null;
+  const detailSummary = overview.credentials.find((item) => item.id === detail?.id);
+
+  return (
+    <VaultLayout
+      sidebar={
+        <Sidebar
+          overview={overview}
+          view={view}
+          workspaceId={workspace.id}
+          category={category}
+          onWorkspace={(id) => {
+            showWorkspace(id);
+            setCategory("all");
+          }}
+          onCategory={(next) => {
+            setCategory(next);
+            setView("vault");
+          }}
+          onView={setView}
+          onNewWorkspace={() => setDialog({ kind: "workspace" })}
+          onLock={onLock}
+        />
+      }
+    >
+      {view === "vault" && (
+        <CredentialsPage key={workspace.id} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
+      )}
+      {view === "generator" && <GeneratorPage onUse={(changes) => setDialog({ kind: "form", draft: newDraft(changes) })} />}
+      {view === "settings" && <SettingsPage overview={overview} onChanged={refresh} onEnableTwoFactor={() => setDialog({ kind: "twoFactor" })} />}
+
+      {detail && detailSummary && (
+        <CredentialDrawer
+          credential={detail}
+          summary={detailSummary}
+          workspaceName={overview.workspaces.find((item) => item.id === detail.workspaceId)?.name ?? ""}
+          onClose={close}
+          onEdit={() => setDialog({ kind: "form", draft: detail })}
+          onDelete={async () => {
+            await vaultApi.deleteCredential(detail.id);
+            await closeAndRefresh();
+          }}
+          onToggleFavorite={async () => {
+            await vaultApi.toggleFavorite(detail.id);
+            await refresh();
+            await openDetail(detail.id);
+          }}
+        />
+      )}
+      {dialog?.kind === "form" && (
+        <CredentialFormModal
+          initial={dialog.draft}
+          workspaces={overview.workspaces}
+          onClose={close}
+          onSaved={async (workspaceId) => {
+            await closeAndRefresh();
+            showWorkspace(workspaceId);
+          }}
+        />
+      )}
+      {dialog?.kind === "workspace" && <WorkspaceModal onClose={close} onCreated={closeAndRefresh} />}
+      {dialog?.kind === "twoFactor" && <TwoFactorModal onClose={closeAndRefresh} />}
+    </VaultLayout>
+  );
+}

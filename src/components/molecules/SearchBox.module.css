@@ -1,0 +1,17 @@
+.box {
+  flex: 1 1 240px;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+}
+
+.input {
+  width: 100%;
+  height: var(--height-control);
+  border: 0;
+  outline: none;
+  color: var(--color-text);
+  font: 400 14px var(--font-sans);
+}

@@ -1,0 +1,33 @@
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.symbol {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.symbol[aria-pressed="true"] {
+  border-color: var(--color-text);
+}
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--color-background);
+  border-radius: var(--radius-control);
+  outline: 2px solid transparent;
+}
+
+.swatch[aria-pressed="true"] {
+  outline-color: var(--color-text);
+}

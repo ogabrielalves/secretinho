@@ -1,0 +1,11 @@
+.button {
+  width: var(--height-control);
+  height: var(--height-control);
+  flex: 0 0 var(--height-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+}

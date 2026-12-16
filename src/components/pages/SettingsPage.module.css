@@ -1,0 +1,10 @@
+.page {
+  max-width: 840px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px;
+}
+
+.page h1 {
+  margin-bottom: 8px;
+}

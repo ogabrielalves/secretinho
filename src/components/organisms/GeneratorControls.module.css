@@ -1,0 +1,23 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.range {
+  width: 100%;
+  height: var(--height-control);
+  accent-color: var(--color-text);
+}
+
+.strength {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.strength strong {
+  color: var(--color-text);
+}

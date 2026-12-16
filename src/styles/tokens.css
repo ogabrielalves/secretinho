@@ -1,0 +1,26 @@
+:root {
+  --color-text: #18181b;
+  --color-text-soft: #3f3f46;
+  --color-text-muted: #63636b;
+  --color-background: #ffffff;
+  --color-surface: #fafafa;
+  --color-selected: #ececef;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-danger: #9b1c17;
+  --color-danger-surface: #fde7e5;
+  --color-success: #0b5c42;
+  --color-success-surface: #e4f3ec;
+  --color-warning: #7a4600;
+  --color-warning-surface: #fdf0d3;
+  --color-reused: #54309f;
+  --color-reused-surface: #efeafc;
+  --color-overlay: rgba(24, 24, 27, 0.4);
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --height-control: 44px;
+  --height-title-bar: 40px;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
