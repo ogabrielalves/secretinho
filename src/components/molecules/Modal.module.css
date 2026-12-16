@@ -7,21 +7,12 @@
   background: var(--color-overlay);
 }
 
-.alignEnd {
-  justify-content: flex-end;
-  padding: 0;
-}
-
-.dialog,
-.drawer {
+.dialog {
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
   background: var(--color-background);
-}
-
-.dialog {
   width: 100%;
   max-width: 560px;
   max-height: 100%;
@@ -34,14 +25,7 @@
   max-width: 700px;
 }
 
-.drawer {
-  width: 100%;
-  max-width: 440px;
-  padding: 24px;
-}
-
-.dialog > *,
-.drawer > * {
+.dialog > * {
   flex-shrink: 0;
 }
 

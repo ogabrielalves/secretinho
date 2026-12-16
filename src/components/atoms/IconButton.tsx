@@ -7,11 +7,12 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: IconName;
   label: string;
   isOutlined?: boolean;
+  isCompact?: boolean;
 }
 
-export function IconButton({ icon, label, isOutlined = false, ...props }: Props) {
+export function IconButton({ icon, label, isOutlined = false, isCompact = false, ...props }: Props) {
   return (
-    <button type="button" className={`${styles.button} ${isOutlined ? styles.outlined : ""}`} aria-label={label} title={label} {...props}>
+    <button type="button" className={`${styles.button} ${isCompact || isOutlined ? styles.compact : ""} ${isOutlined ? styles.outlined : ""}`} aria-label={label} title={label} {...props}>
       <Icon name={icon} />
     </button>
   );

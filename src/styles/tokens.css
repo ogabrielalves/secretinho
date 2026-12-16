@@ -31,6 +31,11 @@
   --radius-control: 10px;
   --radius-card: 12px;
   --radius-modal: 16px;
+  --radius-drawer: 18px;
+  --radius-icon: 14px;
+  --shadow-group: 0 2px 8px rgba(24, 24, 27, 0.05);
+  --shadow-raised: 0 4px 10px rgba(24, 24, 27, 0.08);
+  --shadow-drawer: -24px 0 60px rgba(24, 24, 27, 0.24), -4px 0 16px rgba(24, 24, 27, 0.12), 0 12px 32px rgba(24, 24, 27, 0.16);
   --height-control: 44px;
   --height-compact: 36px;
   --height-chip: 34px;

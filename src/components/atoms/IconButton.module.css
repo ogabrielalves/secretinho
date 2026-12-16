@@ -29,10 +29,17 @@
   pointer-events: none;
 }
 
-.outlined {
+.compact {
   width: var(--height-compact);
   height: var(--height-compact);
   flex-basis: var(--height-compact);
+}
+
+.compact:hover {
+  border-color: var(--color-border);
+}
+
+.outlined {
   border-color: var(--color-border);
   background: var(--color-background);
 }

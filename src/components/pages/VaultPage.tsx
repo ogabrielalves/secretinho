@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { vaultApi } from "../../api/vault";
 import type { CategoryFilter } from "../../domain/catalog";
+import { pageCountOf } from "../../domain/pagination";
 import { useOverview } from "../../hooks/useOverview";
 import type { Credential, CredentialDraft, Workspace } from "../../types/vault";
 import { CredentialDrawer } from "../organisms/CredentialDrawer";
@@ -10,9 +11,11 @@ import { Sidebar, type View } from "../organisms/Sidebar";
 import { TwoFactorModal } from "../organisms/TwoFactorModal";
 import { WorkspaceModal } from "../organisms/WorkspaceModal";
 import { VaultLayout } from "../templates/VaultLayout";
-import { CredentialsPage } from "./CredentialsPage";
+import { CredentialsPage, type Listing } from "./CredentialsPage";
 import { GeneratorPage } from "./GeneratorPage";
 import { SettingsPage } from "./SettingsPage";
+
+const FIRST_LISTING: Listing = { query: "", page: 1 };
 
 type Dialog =
   | { kind: "detail"; credential: Credential }
@@ -28,6 +31,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
   const [selectedWorkspace, setSelectedWorkspace] = useState<number | null>(null);
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [listing, setListing] = useState(FIRST_LISTING);
 
   if (!overview) return null;
 
@@ -52,6 +56,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
   const showWorkspace = (id: number) => {
     setSelectedWorkspace(id);
     setView("vault");
+    setListing(FIRST_LISTING);
   };
 
   const editWorkspace = (id: number) => setDialog({ kind: "workspace", workspace: overview.workspaces.find((item) => item.id === id) });
@@ -78,6 +83,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
           onCategory={(next) => {
             setCategory(next);
             setView("vault");
+            setListing(FIRST_LISTING);
           }}
           onView={setView}
           onNewWorkspace={() => setDialog({ kind: "workspace" })}
@@ -88,7 +94,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
       }
     >
       {view === "vault" && (
-        <CredentialsPage key={workspace.id} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onEditWorkspace={() => editWorkspace(workspace.id)} onDeleteWorkspace={() => confirmDeletion(workspace.id)} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
+        <CredentialsPage key={workspace.id} listing={listing} onListing={setListing} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onEditWorkspace={() => editWorkspace(workspace.id)} onDeleteWorkspace={() => confirmDeletion(workspace.id)} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
       )}
       {view === "generator" && <GeneratorPage onUse={(changes) => setDialog({ kind: "form", draft: newDraft(changes) })} />}
       {view === "settings" && <SettingsPage overview={overview} onChanged={refresh} onEnableTwoFactor={() => setDialog({ kind: "twoFactor" })} />}
@@ -117,8 +123,20 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
           workspaces={overview.workspaces}
           onClose={close}
           onSaved={async (workspaceId) => {
+            const isNew = dialog.draft.id === null;
+            const total = overview.credentials.filter((item) => item.workspaceId === workspaceId).length + 1;
+            const isElsewhere = workspaceId !== workspace.id;
             await closeAndRefresh();
-            showWorkspace(workspaceId);
+            if (isNew) {
+              setCategory("all");
+              setSelectedWorkspace(workspaceId);
+              setView("vault");
+              setListing({ query: "", page: pageCountOf(total) });
+            } else if (isElsewhere) {
+              showWorkspace(workspaceId);
+            } else {
+              setView("vault");
+            }
           }}
         />
       )}
@@ -134,7 +152,10 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
           onDeleted={async (nextWorkspaceId) => {
             const wasOpen = dialog.workspace.id === workspace.id;
             await closeAndRefresh();
-            if (wasOpen) setSelectedWorkspace(nextWorkspaceId);
+            if (wasOpen) {
+              setSelectedWorkspace(nextWorkspaceId);
+              setListing(FIRST_LISTING);
+            }
           }}
         />
       )}

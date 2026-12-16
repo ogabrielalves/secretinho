@@ -1,0 +1,145 @@
+.overlay {
+  position: fixed;
+  inset: var(--height-title-bar) 0 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px;
+  background: var(--color-overlay);
+  animation: fade-in 0.18s ease-out both;
+}
+
+.drawer {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-drawer);
+  background: var(--color-background);
+  box-shadow: var(--shadow-drawer);
+  animation: slide-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.closing {
+  pointer-events: none;
+  animation: fade-out 0.26s ease-in both;
+}
+
+.closing .drawer {
+  animation: slide-out 0.26s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 22px 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.leading {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-icon);
+  box-shadow: var(--shadow-raised);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font: 400 12px var(--font-mono);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+
+.body > * {
+  flex-shrink: 0;
+  animation: rise 0.32s ease-out 0.1s backwards;
+}
+
+.body > :nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.body > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 22px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 24px));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .drawer,
+  .body > * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

@@ -6,11 +6,10 @@ interface Props {
   title: string;
   children: ReactNode;
   onClose: () => void;
-  isDrawer?: boolean;
   isWide?: boolean;
 }
 
-export function Modal({ title, children, onClose, isDrawer = false, isWide = false }: Props) {
+export function Modal({ title, children, onClose, isWide = false }: Props) {
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -19,11 +18,9 @@ export function Modal({ title, children, onClose, isDrawer = false, isWide = fal
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
 
-  const panel = isDrawer ? styles.drawer : `${styles.dialog} ${isWide ? styles.wide : ""}`;
-
   return (
-    <div className={`${styles.overlay} ${isDrawer ? styles.alignEnd : ""}`}>
-      <div role="dialog" aria-label={title} className={panel}>
+    <div className={styles.overlay}>
+      <div role="dialog" aria-label={title} className={`${styles.dialog} ${isWide ? styles.wide : ""}`}>
         <header className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
           <IconButton icon="close" label="Fechar" onClick={onClose} />
