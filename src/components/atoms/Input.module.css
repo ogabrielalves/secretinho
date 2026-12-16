@@ -7,6 +7,10 @@
   background: var(--color-background);
   color: var(--color-text);
   font: 400 14px var(--font-sans);
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration),
+    background-color var(--duration);
 }
 
 .mono {
@@ -15,4 +19,41 @@
 
 .input:read-only {
   background: var(--color-surface);
+}
+
+.input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.input:hover {
+  border-color: var(--color-border-hover);
+}
+
+.input:focus {
+  border-color: var(--color-text);
+  box-shadow: var(--ring-focus);
+  outline: none;
+}
+
+.input[data-valid="true"] {
+  border-color: var(--color-valid);
+}
+
+.input[data-valid="true"]:focus {
+  box-shadow: var(--ring-valid);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.input[aria-invalid="true"]:focus {
+  box-shadow: var(--ring-error);
+}
+
+.input:disabled {
+  border-color: var(--color-border);
+  background: var(--color-soft);
+  color: var(--color-border-hover);
+  cursor: not-allowed;
 }

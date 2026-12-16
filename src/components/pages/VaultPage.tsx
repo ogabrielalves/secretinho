@@ -2,9 +2,10 @@ import { useState } from "react";
 import { vaultApi } from "../../api/vault";
 import type { CategoryFilter } from "../../domain/catalog";
 import { useOverview } from "../../hooks/useOverview";
-import type { Credential, CredentialDraft } from "../../types/vault";
+import type { Credential, CredentialDraft, Workspace } from "../../types/vault";
 import { CredentialDrawer } from "../organisms/CredentialDrawer";
 import { CredentialFormModal } from "../organisms/CredentialFormModal";
+import { DeleteWorkspaceModal } from "../organisms/DeleteWorkspaceModal";
 import { Sidebar, type View } from "../organisms/Sidebar";
 import { TwoFactorModal } from "../organisms/TwoFactorModal";
 import { WorkspaceModal } from "../organisms/WorkspaceModal";
@@ -16,7 +17,8 @@ import { SettingsPage } from "./SettingsPage";
 type Dialog =
   | { kind: "detail"; credential: Credential }
   | { kind: "form"; draft: CredentialDraft }
-  | { kind: "workspace" }
+  | { kind: "workspace"; workspace?: Workspace }
+  | { kind: "deleteWorkspace"; workspace: Workspace }
   | { kind: "twoFactor" }
   | null;
 
@@ -52,6 +54,12 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
     setView("vault");
   };
 
+  const editWorkspace = (id: number) => setDialog({ kind: "workspace", workspace: overview.workspaces.find((item) => item.id === id) });
+  const confirmDeletion = (id: number) => {
+    const target = overview.workspaces.find((item) => item.id === id);
+    if (target) setDialog({ kind: "deleteWorkspace", workspace: target });
+  };
+
   const detail = dialog?.kind === "detail" ? dialog.credential : null;
   const detailSummary = overview.credentials.find((item) => item.id === detail?.id);
 
@@ -73,12 +81,14 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
           }}
           onView={setView}
           onNewWorkspace={() => setDialog({ kind: "workspace" })}
+          onEditWorkspace={editWorkspace}
+          onDeleteWorkspace={confirmDeletion}
           onLock={onLock}
         />
       }
     >
       {view === "vault" && (
-        <CredentialsPage key={workspace.id} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
+        <CredentialsPage key={workspace.id} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onEditWorkspace={() => editWorkspace(workspace.id)} onDeleteWorkspace={() => confirmDeletion(workspace.id)} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
       )}
       {view === "generator" && <GeneratorPage onUse={(changes) => setDialog({ kind: "form", draft: newDraft(changes) })} />}
       {view === "settings" && <SettingsPage overview={overview} onChanged={refresh} onEnableTwoFactor={() => setDialog({ kind: "twoFactor" })} />}
@@ -112,7 +122,22 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
           }}
         />
       )}
-      {dialog?.kind === "workspace" && <WorkspaceModal onClose={close} onCreated={closeAndRefresh} />}
+      {dialog?.kind === "workspace" && (
+        <WorkspaceModal workspace={dialog.workspace} onClose={close} onSaved={closeAndRefresh} />
+      )}
+      {dialog?.kind === "deleteWorkspace" && (
+        <DeleteWorkspaceModal
+          workspace={dialog.workspace}
+          workspaces={overview.workspaces}
+          credentialCount={overview.credentials.filter((item) => item.workspaceId === dialog.workspace.id).length}
+          onClose={close}
+          onDeleted={async (nextWorkspaceId) => {
+            const wasOpen = dialog.workspace.id === workspace.id;
+            await closeAndRefresh();
+            if (wasOpen) setSelectedWorkspace(nextWorkspaceId);
+          }}
+        />
+      )}
       {dialog?.kind === "twoFactor" && <TwoFactorModal onClose={closeAndRefresh} />}
     </VaultLayout>
   );

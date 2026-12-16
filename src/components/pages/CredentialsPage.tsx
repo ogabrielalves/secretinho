@@ -3,6 +3,7 @@ import type { CategoryFilter } from "../../domain/catalog";
 import type { CredentialSummary, Workspace } from "../../types/vault";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
+import { IconButton } from "../atoms/IconButton";
 import { CredentialCard } from "../molecules/CredentialCard";
 import { SearchBox } from "../molecules/SearchBox";
 import { VaultSummary } from "../organisms/VaultSummary";
@@ -14,9 +15,11 @@ interface Props {
   credentials: CredentialSummary[];
   onOpen: (id: number) => void;
   onCreate: () => void;
+  onEditWorkspace: () => void;
+  onDeleteWorkspace: () => void;
 }
 
-export function CredentialsPage({ workspace, category, credentials, onOpen, onCreate }: Props) {
+export function CredentialsPage({ workspace, category, credentials, onOpen, onCreate, onEditWorkspace, onDeleteWorkspace }: Props) {
   const [query, setQuery] = useState("");
   const inWorkspace = credentials.filter((item) => item.workspaceId === workspace.id);
   const term = query.trim().toLowerCase();
@@ -39,6 +42,10 @@ export function CredentialsPage({ workspace, category, credentials, onOpen, onCr
         <div className={styles.title}>
           <h1>{workspace.name}</h1>
           <span className={styles.total}>{visible.length === 1 ? "1 item" : `${visible.length} itens`}</span>
+          <div className={styles.titleActions}>
+            <IconButton isOutlined icon="pencil" label="Editar workspace" onClick={onEditWorkspace} />
+            <IconButton isOutlined icon="trash" label="Excluir workspace" onClick={onDeleteWorkspace} />
+          </div>
         </div>
         <VaultSummary credentials={inWorkspace} />
         {visible.length === 0 && (

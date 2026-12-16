@@ -26,6 +26,9 @@ export const ICONS = {
   back: "M11 6l-6 6l6 6M5 12h14",
   refresh: "M19 8a8 8 0 1 0 1 6M20 3v6h-6",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  pencil: "M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4",
+  eye: "M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6zM12 9.500a2.500 2.500 0 1 0 0.010 0z",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
 } as const;
 
 export type IconName = keyof typeof ICONS;

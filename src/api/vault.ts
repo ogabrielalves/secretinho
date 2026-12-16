@@ -9,6 +9,9 @@ export const vaultApi = {
   toggleFavorite: (id: number) => invoke<void>("toggle_favorite", { id }),
   createWorkspace: (name: string, icon: string, color: string) =>
     invoke<void>("create_workspace", { name, icon, color }),
+  updateWorkspace: (id: number, name: string, icon: string, color: string) =>
+    invoke<void>("update_workspace", { id, name, icon, color }),
+  deleteWorkspace: (id: number, moveTo: number | null) => invoke<void>("delete_workspace", { id, moveTo }),
   copyText: (text: string) => invoke<void>("copy_text", { text }),
   copyPassword: (id: number) => invoke<void>("copy_password", { id }),
 };

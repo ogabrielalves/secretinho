@@ -44,7 +44,7 @@ export function TwoFactorPage({ onVerified, onBack }: Props) {
       <form className={styles.form} onSubmit={submit}>
         {isRecovery ? (
           <Field label="Código de recuperação">
-            <Input isMono autoFocus placeholder="XXXX-XXXX-XXXX" value={recovery} onChange={(event) => setRecovery(event.target.value.toUpperCase())} />
+            <Input aria-invalid={Boolean(error)} isMono autoFocus placeholder="XXXX-XXXX-XXXX" value={recovery} onChange={(event) => setRecovery(event.target.value.toUpperCase())} />
           </Field>
         ) : (
           <>

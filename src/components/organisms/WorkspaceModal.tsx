@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { vaultApi } from "../../api/vault";
 import { WORKSPACE_COLORS, WORKSPACE_SYMBOLS } from "../../domain/catalog";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
+import type { Workspace } from "../../types/vault";
 import { Button } from "../atoms/Button";
 import { ErrorText } from "../atoms/ErrorText";
 import { Glyph } from "../atoms/Glyph";
@@ -13,26 +14,28 @@ import form from "./Form.module.css";
 import styles from "./WorkspaceModal.module.css";
 
 interface Props {
+  workspace?: Workspace;
   onClose: () => void;
-  onCreated: () => void;
+  onSaved: () => void;
 }
 
-export function WorkspaceModal({ onClose, onCreated }: Props) {
-  const [name, setName] = useState("");
-  const [icon, setIcon] = useState<string>(WORKSPACE_SYMBOLS[1].id);
-  const [color, setColor] = useState(WORKSPACE_COLORS[0].id);
+export function WorkspaceModal({ workspace, onClose, onSaved }: Props) {
+  const [name, setName] = useState(workspace?.name ?? "");
+  const [icon, setIcon] = useState<string>(workspace?.icon ?? WORKSPACE_SYMBOLS[1].id);
+  const [color, setColor] = useState(workspace?.color ?? WORKSPACE_COLORS[0].id);
   const { error, isBusy, run } = useAsyncAction();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (await run(() => vaultApi.createWorkspace(name, icon, color))) onCreated();
+    const save = () => (workspace ? vaultApi.updateWorkspace(workspace.id, name, icon, color) : vaultApi.createWorkspace(name, icon, color));
+    if (await run(save)) onSaved();
   };
 
   return (
-    <Modal title="Novo workspace" onClose={onClose}>
+    <Modal title={workspace ? "Editar workspace" : "Novo workspace"} onClose={onClose}>
       <form className={form.form} onSubmit={submit}>
         <Field label="Nome">
-          <Input autoFocus placeholder="Ex.: Empresa Z" value={name} onChange={(event) => setName(event.target.value)} />
+          <Input aria-invalid={Boolean(error)} autoFocus placeholder="Ex.: Empresa Z" value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
         <SectionLabel>Símbolo</SectionLabel>
         <div className={styles.options}>
@@ -52,7 +55,7 @@ export function WorkspaceModal({ onClose, onCreated }: Props) {
         <div className={form.footer}>
           <Button onClick={onClose}>Cancelar</Button>
           <Button type="submit" variant="primary" disabled={isBusy}>
-            Criar workspace
+            {workspace ? "Salvar alterações" : "Criar workspace"}
           </Button>
         </div>
       </form>

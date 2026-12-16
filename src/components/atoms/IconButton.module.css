@@ -5,7 +5,38 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 0;
-  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
   color: var(--color-text);
+  transition:
+    background-color var(--duration),
+    border-color var(--duration),
+    transform var(--duration);
+}
+
+.button:hover {
+  background: var(--color-soft);
+}
+
+.button:active {
+  background: var(--color-border);
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.outlined {
+  width: var(--height-compact);
+  height: var(--height-compact);
+  flex-basis: var(--height-compact);
+  border-color: var(--color-border);
+  background: var(--color-background);
+}
+
+.outlined:hover {
+  border-color: var(--color-border-hover);
 }

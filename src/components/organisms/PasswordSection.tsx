@@ -3,8 +3,8 @@ import { authApi } from "../../api/auth";
 import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { Button } from "../atoms/Button";
 import { ErrorText } from "../atoms/ErrorText";
-import { Input } from "../atoms/Input";
 import { Field } from "../molecules/Field";
+import { PasswordInput } from "../molecules/PasswordInput";
 import { PasswordChecklist } from "../molecules/PasswordChecklist";
 import { SettingsSection } from "../molecules/SettingsSection";
 import styles from "./Settings.module.css";
@@ -29,6 +29,10 @@ export function PasswordSection() {
   ];
   const canSave = values.current.length > 0 && rules.every((rule) => rule.isMet);
 
+  const isConfirmed = values.confirm.length > 0 && values.confirm === values.next;
+  const isMismatched = values.confirm.length > 0 && !values.next.startsWith(values.confirm);
+  const confirmMessage = isConfirmed ? "Tudo certo." : isMismatched ? "As senhas não coincidem." : "";
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!canSave) return;
@@ -42,14 +46,14 @@ export function PasswordSection() {
     <SettingsSection title="Senha mestra" description="Abre e criptografa o cofre.">
       <form className={styles.form} onSubmit={submit}>
         <Field label="Senha atual">
-          <Input type="password" value={values.current} onChange={(event) => update({ current: event.target.value })} />
+          <PasswordInput aria-invalid={Boolean(error)} value={values.current} onChange={(event) => update({ current: event.target.value })} />
         </Field>
         <div className={styles.columns}>
           <Field label="Nova senha">
-            <Input type="password" value={values.next} onChange={(event) => update({ next: event.target.value })} />
+            <PasswordInput value={values.next} onChange={(event) => update({ next: event.target.value })} />
           </Field>
-          <Field label="Confirmar nova senha">
-            <Input type="password" value={values.confirm} onChange={(event) => update({ confirm: event.target.value })} />
+          <Field label="Confirmar nova senha" isValid={isConfirmed} message={confirmMessage}>
+            <PasswordInput aria-invalid={isMismatched} data-valid={isConfirmed} value={values.confirm} onChange={(event) => update({ confirm: event.target.value })} />
           </Field>
         </div>
         <PasswordChecklist rules={rules} />

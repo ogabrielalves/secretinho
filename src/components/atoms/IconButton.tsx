@@ -6,11 +6,12 @@ import styles from "./IconButton.module.css";
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: IconName;
   label: string;
+  isOutlined?: boolean;
 }
 
-export function IconButton({ icon, label, ...props }: Props) {
+export function IconButton({ icon, label, isOutlined = false, ...props }: Props) {
   return (
-    <button type="button" className={styles.button} aria-label={label} title={label} {...props}>
+    <button type="button" className={`${styles.button} ${isOutlined ? styles.outlined : ""}`} aria-label={label} title={label} {...props}>
       <Icon name={icon} />
     </button>
   );

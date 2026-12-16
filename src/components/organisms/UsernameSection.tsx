@@ -5,6 +5,7 @@ import { Button } from "../atoms/Button";
 import { ErrorText } from "../atoms/ErrorText";
 import { Input } from "../atoms/Input";
 import { Field } from "../molecules/Field";
+import { PasswordInput } from "../molecules/PasswordInput";
 import { SettingsSection } from "../molecules/SettingsSection";
 import styles from "./Settings.module.css";
 
@@ -42,7 +43,7 @@ export function UsernameSection({ username, onChanged }: Props) {
             }} />
           </Field>
           <Field label="Senha mestra">
-            <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            <PasswordInput aria-invalid={Boolean(error)} value={password} onChange={(event) => setPassword(event.target.value)} />
           </Field>
         </div>
         <ErrorText message={error} />

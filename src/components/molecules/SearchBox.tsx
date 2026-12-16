@@ -1,4 +1,5 @@
 import { Icon } from "../atoms/Icon";
+import { Input } from "../atoms/Input";
 import styles from "./SearchBox.module.css";
 
 interface Props {
@@ -10,7 +11,7 @@ export function SearchBox({ value, onChange }: Props) {
   return (
     <div className={styles.box}>
       <Icon name="search" />
-      <input type="search" className={styles.input} aria-label="Buscar credenciais" placeholder="Buscar neste workspace" value={value} onChange={(event) => onChange(event.target.value)} />
+      <Input type="search" className={styles.input} aria-label="Buscar credenciais" placeholder="Buscar neste workspace" value={value} onChange={(event) => onChange(event.target.value)} />
     </div>
   );
 }

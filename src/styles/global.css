@@ -54,3 +54,19 @@ h2 {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  input,
+  textarea {
+    transition: none !important;
+  }
+}

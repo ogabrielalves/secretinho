@@ -34,6 +34,8 @@ pub fn run() {
             commands::vault::delete_credential,
             commands::vault::toggle_favorite,
             commands::vault::create_workspace,
+            commands::vault::update_workspace,
+            commands::vault::delete_workspace,
             commands::two_factor::start_two_factor,
             commands::two_factor::confirm_two_factor,
             commands::two_factor::disable_two_factor,

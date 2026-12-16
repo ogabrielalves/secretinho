@@ -40,3 +40,23 @@ pub fn create_workspace(
 ) -> AppResult<()> {
     state.write(|data| workspaces::create(data, &name, icon, color))
 }
+
+#[tauri::command(async)]
+pub fn update_workspace(
+    state: State<'_, AppState>,
+    id: u64,
+    name: String,
+    icon: String,
+    color: String,
+) -> AppResult<()> {
+    state.write(|data| workspaces::update(data, id, &name, icon, color))
+}
+
+#[tauri::command(async)]
+pub fn delete_workspace(
+    state: State<'_, AppState>,
+    id: u64,
+    move_to: Option<u64>,
+) -> AppResult<()> {
+    state.write(|data| workspaces::delete(data, id, move_to))
+}

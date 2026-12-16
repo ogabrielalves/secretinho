@@ -8,3 +8,17 @@
   font-weight: 600;
   text-align: left;
 }
+
+.error,
+.valid {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.valid {
+  color: var(--color-valid);
+}

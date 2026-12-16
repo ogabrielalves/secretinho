@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use crate::crypto;
 use crate::error::AppError;
 use crate::models::{Category, CredentialDraft, PasswordStatus, VaultData};
-use crate::services::{auth, credentials, health, overview, two_factor};
+use crate::services::{auth, credentials, health, overview, two_factor, workspaces};
 use crate::storage::VaultStorage;
 
 fn temporary_directory() -> PathBuf {
@@ -95,4 +95,36 @@ fn recovery_code_works_only_once() {
 
     assert!(two_factor::consume_recovery_code(&mut data, "aaaa-bbbb-cccc").is_ok());
     assert!(two_factor::consume_recovery_code(&mut data, "AAAA-BBBB-CCCC").is_err());
+}
+
+#[test]
+fn edits_and_deletes_workspaces_keeping_at_least_one() {
+    let mut data = VaultData::new("admin");
+    workspaces::create(&mut data, "Work", "case".into(), "#f2b632".into()).unwrap();
+    let id = data.workspaces[1].id;
+    let draft = CredentialDraft {
+        id: None,
+        workspace_id: id,
+        category: Category::Login,
+        name: "Account".into(),
+        url: String::new(),
+        login: String::new(),
+        password: String::new(),
+        note: String::new(),
+    };
+    credentials::save(&mut data, draft).unwrap();
+
+    workspaces::update(&mut data, id, " Office ", "tower".into(), "#9cc7ee".into()).unwrap();
+    assert_eq!(data.workspaces[1].name, "Office");
+    assert!(workspaces::update(&mut data, id, " ", "tower".into(), "#9cc7ee".into()).is_err());
+
+    assert!(workspaces::delete(&mut data, id, Some(id)).is_err());
+    workspaces::delete(&mut data, id, Some(1)).unwrap();
+    assert_eq!(data.workspaces.len(), 1);
+    assert_eq!(data.credentials[0].workspace_id, 1);
+    assert!(workspaces::delete(&mut data, 1, None).is_err());
+
+    workspaces::create(&mut data, "Other", "case".into(), "#f2b632".into()).unwrap();
+    workspaces::delete(&mut data, 1, None).unwrap();
+    assert!(data.credentials.is_empty());
 }

@@ -4,8 +4,8 @@ import { useAsyncAction } from "../../hooks/useAsyncAction";
 import { Badge } from "../atoms/Badge";
 import { Button } from "../atoms/Button";
 import { ErrorText } from "../atoms/ErrorText";
-import { Input } from "../atoms/Input";
 import { Field } from "../molecules/Field";
+import { PasswordInput } from "../molecules/PasswordInput";
 import { SettingsSection } from "../molecules/SettingsSection";
 import styles from "./Settings.module.css";
 
@@ -44,7 +44,7 @@ export function TwoFactorSection({ isEnabled, onEnable, onDisabled }: Props) {
       {isEnabled && isConfirming && (
         <form className={styles.inline} onSubmit={disable}>
           <Field label="Confirme sua senha mestra para desativar">
-            <Input type="password" autoFocus value={password} onChange={(event) => setPassword(event.target.value)} />
+            <PasswordInput aria-invalid={Boolean(error)} autoFocus value={password} onChange={(event) => setPassword(event.target.value)} />
           </Field>
           <Button type="submit" variant="danger" disabled={!password || isBusy}>
             Confirmar

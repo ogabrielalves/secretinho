@@ -10,6 +10,8 @@ import { App } from "./App";
 import "./styles/tokens.css";
 import "./styles/global.css";
 
+document.addEventListener("contextmenu", (event) => event.preventDefault());
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

@@ -40,7 +40,7 @@ export function CredentialFormModal({ initial, workspaces, onClose, onSaved }: P
         <SectionLabel>Categoria</SectionLabel>
         <ChipGroup options={CATEGORIES} isSelected={(id) => id === draft.category} onPick={(category) => update({ category })} />
         <Field label="Nome">
-          <Input autoFocus placeholder="Ex.: VPN corporativa" value={draft.name} onChange={(event) => update({ name: event.target.value })} />
+          <Input aria-invalid={Boolean(error)} autoFocus placeholder="Ex.: VPN corporativa" value={draft.name} onChange={(event) => update({ name: event.target.value })} />
         </Field>
         <div className={styles.columns}>
           <Field label="Endereço">
