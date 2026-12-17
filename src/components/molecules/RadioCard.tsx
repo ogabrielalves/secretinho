@@ -8,7 +8,7 @@ interface Props {
   isChecked: boolean;
   isDanger?: boolean;
   onChoose: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function RadioCard({ name, title, description, isChecked, isDanger = false, onChoose, children }: Props) {
@@ -23,7 +23,7 @@ export function RadioCard({ name, title, description, isChecked, isDanger = fals
           <span className={styles.description}>{description}</span>
         </span>
       </label>
-      {isChecked && <div className={styles.details}>{children}</div>}
+      {isChecked && children && <div className={styles.details}>{children}</div>}
     </div>
   );
 }

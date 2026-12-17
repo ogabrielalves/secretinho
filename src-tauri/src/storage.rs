@@ -44,26 +44,14 @@ impl VaultStorage {
     }
 
     pub fn read(&self) -> AppResult<StoredVault> {
-        let envelope: Envelope = serde_json::from_slice(&fs::read(self.vault_path())?)?;
-        Ok(StoredVault {
-            salt: decode(&envelope.salt)?,
-            sealed: Sealed {
-                nonce: decode(&envelope.nonce)?,
-                ciphertext: decode(&envelope.ciphertext)?,
-            },
-        })
+        decode_vault(&fs::read(self.vault_path())?)
     }
 
     pub fn write(&self, salt: &[u8], sealed: &Sealed) -> AppResult<()> {
-        let envelope = Envelope {
-            version: 1,
-            salt: STANDARD.encode(salt),
-            nonce: STANDARD.encode(&sealed.nonce),
-            ciphertext: STANDARD.encode(&sealed.ciphertext),
-        };
+        let content = encode_vault(salt, sealed)?;
         fs::create_dir_all(&self.directory)?;
         let temporary = self.directory.join(TEMPORARY_FILE);
-        fs::write(&temporary, serde_json::to_vec(&envelope)?)?;
+        fs::write(&temporary, content)?;
         if self.exists() {
             fs::copy(self.vault_path(), self.directory.join(BACKUP_FILE))?;
         }
@@ -80,6 +68,27 @@ impl VaultStorage {
         fs::write(self.directory.join(TRUST_FILE), token)?;
         Ok(())
     }
+}
+
+pub fn encode_vault(salt: &[u8], sealed: &Sealed) -> AppResult<Vec<u8>> {
+    let envelope = Envelope {
+        version: 1,
+        salt: STANDARD.encode(salt),
+        nonce: STANDARD.encode(&sealed.nonce),
+        ciphertext: STANDARD.encode(&sealed.ciphertext),
+    };
+    Ok(serde_json::to_vec(&envelope)?)
+}
+
+pub fn decode_vault(content: &[u8]) -> AppResult<StoredVault> {
+    let envelope: Envelope = serde_json::from_slice(content)?;
+    Ok(StoredVault {
+        salt: decode(&envelope.salt)?,
+        sealed: Sealed {
+            nonce: decode(&envelope.nonce)?,
+            ciphertext: decode(&envelope.ciphertext)?,
+        },
+    })
 }
 
 fn decode(value: &str) -> AppResult<Vec<u8>> {

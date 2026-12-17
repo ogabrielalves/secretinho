@@ -1,4 +1,5 @@
 pub mod auth;
+pub mod backup;
 pub mod system;
 pub mod two_factor;
 pub mod vault;

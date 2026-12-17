@@ -8,7 +8,7 @@ import { NavItem } from "../molecules/NavItem";
 import { UserFooter } from "./UserFooter";
 import styles from "./Sidebar.module.css";
 
-export type View = "vault" | "generator" | "settings";
+export type View = "vault" | "generator" | "backup" | "settings";
 
 interface Props {
   overview: Overview;
@@ -51,6 +51,7 @@ export function Sidebar(props: Props) {
           <SectionLabel>Ferramentas</SectionLabel>
         </div>
         <NavItem icon="dice" label="Gerador" isSelected={view === "generator"} onClick={() => props.onView("generator")} />
+        <NavItem icon="backup" label="Backup" isSelected={view === "backup"} onClick={() => props.onView("backup")} />
         <NavItem icon="gear" label="Configurações" isSelected={view === "settings"} onClick={() => props.onView("settings")} />
       </div>
       <UserFooter username={overview.username} isTwoFactorEnabled={overview.isTwoFactorEnabled} onLock={props.onLock} />

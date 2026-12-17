@@ -14,6 +14,7 @@ use crate::storage::VaultStorage;
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let directory = app.path().app_data_dir()?;
             app.manage(AppState::new(VaultStorage::new(directory)));
@@ -28,6 +29,9 @@ pub fn run() {
             commands::auth::lock,
             commands::auth::change_password,
             commands::auth::change_username,
+            commands::backup::export_backup,
+            commands::backup::choose_backup,
+            commands::backup::import_backup,
             commands::vault::get_overview,
             commands::vault::get_credential,
             commands::vault::save_credential,

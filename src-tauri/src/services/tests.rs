@@ -3,8 +3,8 @@ use std::path::PathBuf;
 
 use crate::crypto;
 use crate::error::AppError;
-use crate::models::{Category, CredentialDraft, PasswordStatus, VaultData};
-use crate::services::{auth, credentials, health, overview, two_factor, workspaces};
+use crate::models::{Category, CredentialDraft, ImportMode, PasswordStatus, VaultData};
+use crate::services::{auth, backup, credentials, health, overview, two_factor, workspaces};
 use crate::storage::VaultStorage;
 
 fn temporary_directory() -> PathBuf {
@@ -127,4 +127,71 @@ fn edits_and_deletes_workspaces_keeping_at_least_one() {
     workspaces::create(&mut data, "Other", "case".into(), "#f2b632".into()).unwrap();
     workspaces::delete(&mut data, 1, None).unwrap();
     assert!(data.credentials.is_empty());
+}
+
+fn draft(workspace_id: u64, name: &str) -> CredentialDraft {
+    CredentialDraft {
+        id: None,
+        workspace_id,
+        category: Category::Login,
+        name: name.into(),
+        url: String::new(),
+        login: "someone".into(),
+        password: "Backup-secret-2026".into(),
+        note: String::new(),
+    }
+}
+
+#[test]
+fn backup_is_encrypted_and_opens_only_with_its_password() {
+    let directory = temporary_directory();
+    let storage = VaultStorage::new(directory.clone());
+    let mut vault = auth::open_with_credentials(&storage, "admin", "12345678").unwrap();
+    credentials::save(&mut vault.data, draft(1, "Account")).unwrap();
+    let path = directory.join("copy.sct");
+
+    backup::export(&vault, &path).unwrap();
+
+    assert!(!fs::read_to_string(&path).unwrap().contains("Backup-secret-2026"));
+    assert!(backup::read(&path, "wrong-password").is_err());
+    assert_eq!(backup::read(&path, "12345678").unwrap().credentials.len(), 1);
+    fs::write(&path, "not a backup").unwrap();
+    assert!(backup::read(&path, "12345678").is_err());
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn merging_adds_only_what_is_missing() {
+    let mut data = VaultData::new("admin");
+    credentials::save(&mut data, draft(1, "Shared")).unwrap();
+    let mut incoming = data.clone();
+    workspaces::create(&mut incoming, "Work", "case".into(), "#f2b632".into()).unwrap();
+    let work = incoming.last_id;
+    credentials::save(&mut incoming, draft(work, "Shared")).unwrap();
+    credentials::save(&mut incoming, draft(1, "Twice")).unwrap();
+    credentials::save(&mut incoming, draft(1, "Twice")).unwrap();
+
+    assert_eq!(backup::import(&mut data, incoming.clone(), ImportMode::Merge), 3);
+    assert_eq!(data.workspaces.len(), 2);
+    assert_eq!(data.credentials.len(), 4);
+    assert_eq!(backup::import(&mut data, incoming, ImportMode::Merge), 0);
+}
+
+#[test]
+fn replacing_takes_the_backup_and_drops_device_trust() {
+    let mut data = VaultData::new("admin");
+    credentials::save(&mut data, draft(1, "Old")).unwrap();
+    let mut incoming = VaultData::new("other");
+    incoming.two_factor = Some(crate::models::TwoFactor {
+        secret: vec![1],
+        recovery_codes: Vec::new(),
+        trusted_token: Some("token".into()),
+        trusted_until: u64::MAX,
+    });
+
+    backup::import(&mut data, incoming, ImportMode::Replace);
+
+    assert_eq!(data.username, "other");
+    assert!(data.credentials.is_empty());
+    assert!(data.two_factor.unwrap().trusted_token.is_none());
 }

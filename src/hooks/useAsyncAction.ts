@@ -18,5 +18,7 @@ export function useAsyncAction() {
     }
   }, []);
 
-  return { error, isBusy, run };
+  const clearError = useCallback(() => setError(""), []);
+
+  return { error, isBusy, run, clearError };
 }

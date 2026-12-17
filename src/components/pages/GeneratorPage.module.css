@@ -1,5 +1,4 @@
 .page {
-  max-width: 760px;
   display: flex;
   flex-direction: column;
   gap: 18px;

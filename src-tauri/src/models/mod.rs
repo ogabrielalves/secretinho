@@ -1,7 +1,9 @@
+mod backup;
 mod credential;
 mod vault;
 mod workspace;
 
+pub use backup::ImportMode;
 #[cfg(test)]
 pub use credential::Category;
 pub use credential::{Credential, CredentialDraft, CredentialSummary, PasswordStatus};

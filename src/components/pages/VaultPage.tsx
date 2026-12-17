@@ -11,6 +11,7 @@ import { Sidebar, type View } from "../organisms/Sidebar";
 import { TwoFactorModal } from "../organisms/TwoFactorModal";
 import { WorkspaceModal } from "../organisms/WorkspaceModal";
 import { VaultLayout } from "../templates/VaultLayout";
+import { BackupPage } from "./BackupPage";
 import { CredentialsPage, type Listing } from "./CredentialsPage";
 import { GeneratorPage } from "./GeneratorPage";
 import { SettingsPage } from "./SettingsPage";
@@ -97,6 +98,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
         <CredentialsPage key={workspace.id} listing={listing} onListing={setListing} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onEditWorkspace={() => editWorkspace(workspace.id)} onDeleteWorkspace={() => confirmDeletion(workspace.id)} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
       )}
       {view === "generator" && <GeneratorPage onUse={(changes) => setDialog({ kind: "form", draft: newDraft(changes) })} />}
+      {view === "backup" && <BackupPage overview={overview} onImported={refresh} />}
       {view === "settings" && <SettingsPage overview={overview} onChanged={refresh} onEnableTwoFactor={() => setDialog({ kind: "twoFactor" })} />}
 
       {detail && detailSummary && (
