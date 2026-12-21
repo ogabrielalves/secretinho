@@ -1,9 +1,11 @@
+import { useCallback, useState } from "react";
 import type { CategoryFilter } from "../../domain/catalog";
 import { paginate } from "../../domain/pagination";
 import type { CredentialSummary, Workspace } from "../../types/vault";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
+import { ContextMenu, type MenuPosition } from "../molecules/ContextMenu";
 import { CredentialCard } from "../molecules/CredentialCard";
 import { Pagination } from "../molecules/Pagination";
 import { SearchBox } from "../molecules/SearchBox";
@@ -22,13 +24,18 @@ interface Props {
   listing: Listing;
   onListing: (listing: Listing) => void;
   onOpen: (id: number) => void;
+  onEdit: (id: number) => void;
+  onMove: (id: number) => void;
+  onDelete: (id: number) => void;
   onCreate: () => void;
   onEditWorkspace: () => void;
   onDeleteWorkspace: () => void;
 }
 
-export function CredentialsPage({ workspace, category, credentials, listing, onListing, onOpen, onCreate, onEditWorkspace, onDeleteWorkspace }: Props) {
+export function CredentialsPage({ workspace, category, credentials, listing, onListing, onOpen, onEdit, onMove, onDelete, onCreate, onEditWorkspace, onDeleteWorkspace }: Props) {
   const { query } = listing;
+  const [menu, setMenu] = useState<(MenuPosition & { id: number }) | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const inWorkspace = credentials.filter((item) => item.workspaceId === workspace.id);
   const term = query.trim().toLowerCase();
   const matches = inWorkspace.filter((item) => {
@@ -39,7 +46,7 @@ export function CredentialsPage({ workspace, category, credentials, listing, onL
   const { visible, page, pageCount, first, last } = paginate(matches, listing.page);
 
   return (
-    <>
+    <div className={styles.page}>
       <div className={styles.toolbar}>
         <SearchBox value={query} onChange={(next) => onListing({ query: next, page: 1 })} />
         <Button variant="primary" onClick={onCreate}>
@@ -60,13 +67,32 @@ export function CredentialsPage({ workspace, category, credentials, listing, onL
         {matches.length === 0 && (
           <div className={styles.empty}>{inWorkspace.length === 0 ? "Gaveta vazia. Use “Nova credencial” para guardar a primeira." : "Nada encontrado com este filtro."}</div>
         )}
-        <div className={styles.grid}>
+        <div key={page} className={styles.grid}>
           {visible.map((credential) => (
-            <CredentialCard key={credential.id} credential={credential} onOpen={onOpen} />
+            <CredentialCard key={credential.id} credential={credential} onOpen={onOpen} onContextMenu={(event, id) => {
+              event.preventDefault();
+              setMenu({ id, x: event.clientX, y: event.clientY });
+            }} />
           ))}
         </div>
-        {matches.length > 0 && <Pagination page={page} pageCount={pageCount} summary={`${first}–${last} de ${matches.length}`} onPage={(next) => onListing({ query, page: next })} />}
       </div>
-    </>
+      {matches.length > 0 && (
+        <div className={styles.footer}>
+          <Pagination page={page} pageCount={pageCount} summary={`${first}–${last} de ${matches.length}`} onPage={(next) => onListing({ query, page: next })} />
+        </div>
+      )}
+      {menu && (
+        <ContextMenu
+          position={menu}
+          onClose={closeMenu}
+          options={[
+            { label: "Abrir", icon: "eye", onPick: () => onOpen(menu.id) },
+            { label: "Editar", icon: "pencil", onPick: () => onEdit(menu.id) },
+            { label: "Mover", icon: "next", onPick: () => onMove(menu.id) },
+            { label: "Excluir", icon: "trash", isDanger: true, onPick: () => onDelete(menu.id) },
+          ]}
+        />
+      )}
+    </div>
   );
 }

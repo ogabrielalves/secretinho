@@ -7,6 +7,7 @@ import type { Credential, CredentialDraft, Workspace } from "../../types/vault";
 import { CredentialDrawer } from "../organisms/CredentialDrawer";
 import { CredentialFormModal } from "../organisms/CredentialFormModal";
 import { DeleteWorkspaceModal } from "../organisms/DeleteWorkspaceModal";
+import { MoveCredentialModal } from "../organisms/MoveCredentialModal";
 import { Sidebar, type View } from "../organisms/Sidebar";
 import { TwoFactorModal } from "../organisms/TwoFactorModal";
 import { WorkspaceModal } from "../organisms/WorkspaceModal";
@@ -19,7 +20,8 @@ import { SettingsPage } from "./SettingsPage";
 const FIRST_LISTING: Listing = { query: "", page: 1 };
 
 type Dialog =
-  | { kind: "detail"; credential: Credential }
+  | { kind: "detail"; credential: Credential; isDeleting?: boolean }
+  | { kind: "move"; credential: Credential }
   | { kind: "form"; draft: CredentialDraft }
   | { kind: "workspace"; workspace?: Workspace }
   | { kind: "deleteWorkspace"; workspace: Workspace }
@@ -43,6 +45,9 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
     close();
   };
   const openDetail = async (id: number) => setDialog({ kind: "detail", credential: await vaultApi.getCredential(id) });
+  const editCredential = async (id: number) => setDialog({ kind: "form", draft: await vaultApi.getCredential(id) });
+  const moveCredential = async (id: number) => setDialog({ kind: "move", credential: await vaultApi.getCredential(id) });
+  const askDeleteCredential = async (id: number) => setDialog({ kind: "detail", credential: await vaultApi.getCredential(id), isDeleting: true });
   const newDraft = (changes: Partial<CredentialDraft> = {}): CredentialDraft => ({
     id: null,
     workspaceId: workspace.id,
@@ -67,6 +72,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
   };
 
   const detail = dialog?.kind === "detail" ? dialog.credential : null;
+  const isDeleting = dialog?.kind === "detail" && dialog.isDeleting === true;
   const detailSummary = overview.credentials.find((item) => item.id === detail?.id);
 
   return (
@@ -95,7 +101,7 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
       }
     >
       {view === "vault" && (
-        <CredentialsPage key={workspace.id} listing={listing} onListing={setListing} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onEditWorkspace={() => editWorkspace(workspace.id)} onDeleteWorkspace={() => confirmDeletion(workspace.id)} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
+        <CredentialsPage key={workspace.id} listing={listing} onListing={setListing} workspace={workspace} category={category} credentials={overview.credentials} onOpen={openDetail} onEdit={editCredential} onMove={moveCredential} onDelete={askDeleteCredential} onEditWorkspace={() => editWorkspace(workspace.id)} onDeleteWorkspace={() => confirmDeletion(workspace.id)} onCreate={() => setDialog({ kind: "form", draft: newDraft() })} />
       )}
       {view === "generator" && <GeneratorPage onUse={(changes) => setDialog({ kind: "form", draft: newDraft(changes) })} />}
       {view === "backup" && <BackupPage overview={overview} onImported={refresh} />}
@@ -103,6 +109,8 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
 
       {detail && detailSummary && (
         <CredentialDrawer
+          key={`${detail.id}-${isDeleting}`}
+          startsDeleting={isDeleting}
           credential={detail}
           summary={detailSummary}
           workspaceName={overview.workspaces.find((item) => item.id === detail.workspaceId)?.name ?? ""}
@@ -141,6 +149,9 @@ export function VaultPage({ onLock }: { onLock: () => void }) {
             }
           }}
         />
+      )}
+      {dialog?.kind === "move" && (
+        <MoveCredentialModal credential={dialog.credential} workspaces={overview.workspaces} onClose={close} onMoved={closeAndRefresh} />
       )}
       {dialog?.kind === "workspace" && (
         <WorkspaceModal workspace={dialog.workspace} onClose={close} onSaved={closeAndRefresh} />

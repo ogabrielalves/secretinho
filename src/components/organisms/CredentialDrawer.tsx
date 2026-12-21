@@ -16,15 +16,16 @@ interface Props {
   credential: Credential;
   summary: CredentialSummary;
   workspaceName: string;
+  startsDeleting?: boolean;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onToggleFavorite: () => void;
 }
 
-export function CredentialDrawer({ credential, summary, workspaceName, ...actions }: Props) {
+export function CredentialDrawer({ credential, summary, workspaceName, startsDeleting = false, ...actions }: Props) {
   const [isVisible, setIsVisible] = useState(false);
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(startsDeleting);
   const { copiedField, copy } = useCopy();
   const status = STATUS[summary.status];
 
